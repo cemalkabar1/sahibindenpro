@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { upload } from '@vercel/blob/client'
+import { uploadPresigned } from '@vercel/blob/client'
 import { excelOku, sablonIndir, type Satir } from '@/lib/excel'
 import { BOS_GUVENLIK, denetle, ozet, type Guvenlik, type Paket } from '@/lib/ilan'
 import { PANO_ONEK, SAHIBINDEN_ADRES } from '@/lib/toplu'
@@ -58,7 +58,7 @@ export default function Sayfa() {
         const f = dosyalar[sira++]
         try {
           if (f.size > 15 * 1024 * 1024) throw new Error('15 MB sınırını aşıyor')
-          const b = await upload(`fotolar/${f.name}`, f, { access: 'public', handleUploadUrl: '/api/yukle' })
+          const b = await uploadPresigned(`fotolar/${f.name}`, f, { access: 'public', handleUploadUrl: '/api/yukle' })
           yeni[f.name.toLocaleLowerCase('tr')] = b.url
         } catch (e) { durum.hata.push(`${f.name}: ${(e as Error).message || 'yüklenemedi'}`) }
         durum.bitti++

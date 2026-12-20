@@ -1,18 +1,21 @@
-import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
+import { handleUploadPresigned, type HandleUploadPresignedBody } from '@vercel/blob/client'
+import { issueSignedToken } from '@vercel/blob'
 import { NextResponse } from 'next/server'
 
-/** Fotoğrafların tarayıcıdan doğrudan depoya yüklenmesi için izin verir. Yalnız resim, en çok 15 MB. */
+const TURLER = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif']
+const EN_COK = 15 * 1024 * 1024
+
+/** Fotoğrafların tarayıcıdan doğrudan depoya yüklenmesi için kısa süreli izin verir. Yalnız resim, en çok 15 MB. */
 export async function POST(request: Request): Promise<NextResponse> {
-  const body = (await request.json()) as HandleUploadBody
+  const body = (await request.json()) as HandleUploadPresignedBody
   try {
-    const sonuc = await handleUpload({
+    const sonuc = await handleUploadPresigned({
       body, request,
-      onBeforeGenerateToken: async () => ({
-        allowedContentTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif'],
-        maximumSizeInBytes: 15 * 1024 * 1024,
-        addRandomSuffix: true,
-      }),
-      onUploadCompleted: async () => {},
+      getSignedToken: async (pathname) => {
+        if (!/^fotolar\//.test(pathname)) throw new Error('Geçersiz dosya yolu')
+        const token = await issueSignedToken({ pathname, operations: ['put'], allowedContentTypes: TURLER, maximumSizeInBytes: EN_COK, validUntil: Date.now() + 10 * 60 * 1000 })
+        return { token, urlOptions: { allowedContentTypes: TURLER, maximumSizeInBytes: EN_COK, addRandomSuffix: true } }
+      },
     })
     return NextResponse.json(sonuc)
   } catch (e) {
