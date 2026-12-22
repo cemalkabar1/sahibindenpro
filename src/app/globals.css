@@ -14,7 +14,7 @@ header.ust { display:flex; align-items:center; justify-content:space-between; ga
 .kart p { margin:4px 0 10px; color:var(--soluk); font-size:13px; }
 .genis { grid-column: 1 / -1; }
 button, .dugme { display:inline-flex; align-items:center; gap:6px; border:0; border-radius:8px; padding:7px 12px; font:600 13px inherit; font-family:inherit; cursor:pointer; background:var(--koyu); color:#fff; text-decoration:none; }
-button.ikincil { background:#eef1f5; color:var(--yazi); }
+button.ikincil, .dugme.ikincil { background:#eef1f5; color:var(--yazi); }
 button.sari, .dugme.sari { background:var(--vurgu); color:#111; }
 button:disabled { opacity:.45; cursor:not-allowed; }
 .yerimi { background:var(--vurgu); color:#111; padding:8px 14px; border-radius:8px; font-weight:800; text-decoration:none; cursor:grab; border:2px dashed #b38300; }

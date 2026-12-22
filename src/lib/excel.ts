@@ -51,6 +51,21 @@ export async function sablonIndir() {
   indir(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'sahibindenPro-sablon.xlsx')
 }
 
+/** Verilen satırları şablon sütunlarıyla (varsa ek sütunlar sonda) Excel'e yazar. */
+export async function excelYaz(satirlar: Record<string, string>[], dosyaAdi: string) {
+  const Excel = await yuklExcel()
+  const wb = new Excel.Workbook()
+  const ws = wb.addWorksheet('İlanlar', { views: [{ state: 'frozen', ySplit: 1 }] })
+  const ekler = Object.keys(satirlar[0] ?? {}).filter(a => !SUTUNLAR.some(s => s.ad === a))
+  ws.columns = [...SUTUNLAR.map(s => ({ header: s.ad + (s.zorunlu ? ' *' : ''), key: s.ad, width: s.genislik })), ...ekler.map(a => ({ header: a, key: a, width: a === 'İlan Linki' ? 50 : 16 }))]
+  ws.getRow(1).font = { bold: true }
+  ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDE68A' } }
+  for (const s of satirlar) ws.addRow({ ...s, Fiyat: /^\d+$/.test(s['Fiyat'] ?? '') ? Number(s['Fiyat']) : s['Fiyat'] })
+  ws.getColumn(3).alignment = { wrapText: true, vertical: 'top' }
+  const buf = await wb.xlsx.writeBuffer()
+  indir(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), dosyaAdi)
+}
+
 export function indir(b: Blob, ad: string) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = ad; a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)

@@ -6,6 +6,7 @@ import { BOS_GUVENLIK, denetle, ozet, type Guvenlik, type Paket } from '@/lib/il
 import { PANO_ONEK, SAHIBINDEN_ADRES } from '@/lib/toplu'
 import { yerImi, YER_IMI_ADI } from '@/lib/yer-imi'
 import { cikisYap } from './actions'
+import MagazaCek from './MagazaCek'
 
 const FOTO_DEPO = 'sbpFotolar'
 const GUVENLIK_DEPO = 'sbpGuvenlik'
@@ -122,6 +123,8 @@ export default function Uygulama() {
           </div>
         </section>
       )}
+
+      <MagazaCek onEkle={(s, ad) => { setSatirlar(s); setDosyaAdi(ad); setExcelHata(''); setMesaj('') }} />
 
       <div className="izgara">
         <section className="kart">
